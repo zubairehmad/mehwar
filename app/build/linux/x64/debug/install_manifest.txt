@@ -1,0 +1,13 @@
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/mehwar
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/icudtl.dat
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/lib/libflutter_linux_gtk.so
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/flutter_assets/AssetManifest.bin
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/flutter_assets/fonts/MaterialIcons-Regular.otf
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/flutter_assets/version.json
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/flutter_assets/NativeAssetsManifest.json
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/flutter_assets/kernel_blob.bin
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/flutter_assets/NOTICES.Z
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/flutter_assets/FontManifest.json
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/flutter_assets/packages/material_ui/shaders/ink_sparkle.frag
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/flutter_assets/shaders/stretch_effect.frag
+/home/anonymous/zubair_work/mehwar/app/build/linux/x64/debug/bundle/data/flutter_assets/shaders/ink_sparkle.frag
