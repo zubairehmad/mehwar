@@ -28,6 +28,7 @@ class AppSidebar extends StatelessWidget {
       border: ShadBorder.none,
       footer: SidebarItem(
         icon: Icons.settings,
+        tooltip: 'Settings',
         label: 'Settings',
         isSelected: false,
         isCollapsed: isCollapsed,
@@ -39,13 +40,16 @@ class AppSidebar extends StatelessWidget {
             : CrossAxisAlignment.start,
         children: [
           if (isCollapsed)
-            HoverWidget(
-              whenHovering: IconButton(
-                onPressed: () => onToggleCollapsed?.call(false),
-                padding: EdgeInsets.zero,
-                icon: const Icon(Icons.chevron_right, size: 28),
+            Tooltip(
+              message: 'Expand sidebar',
+              child: HoverWidget(
+                whenHovering: IconButton(
+                  onPressed: () => onToggleCollapsed?.call(false),
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(Icons.chevron_right, size: 28),
+                ),
+                whenIdle: Text("M", style: textTheme.h4),
               ),
-              whenIdle: Text("M", style: textTheme.h4),
             )
           else
             _HeaderWidget(
@@ -54,6 +58,7 @@ class AppSidebar extends StatelessWidget {
           const SizedBox(height: 16),
           SidebarItem(
             icon: Icons.memory,
+            tooltip: 'Models',
             label: 'Models',
             isSelected: false,
             isCollapsed: isCollapsed,
@@ -90,10 +95,13 @@ class _HeaderWidget extends StatelessWidget {
               ),
             ),
             if (canShowHeader)
-              IconButton(
-                onPressed: onCollapseSidebar,
-                padding: EdgeInsets.zero,
-                icon: const Icon(Icons.chevron_left, size: 28),
+              Tooltip(
+                message: 'Collapse sidebar',
+                child: IconButton(
+                  onPressed: onCollapseSidebar,
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(Icons.chevron_left, size: 28),
+                ),
               ),
           ],
         );
