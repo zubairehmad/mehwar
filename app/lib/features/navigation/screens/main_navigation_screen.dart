@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shad/shad.dart';
 
@@ -18,14 +19,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
   static const collapsedWidth = 72.0;
 
   final _controller = ShadResizableController();
+  final _groupKey = GlobalKey<ShadResizablePanelGroupState>();
 
   final _isSidebarCollapsed = ValueNotifier<bool>(false);
   bool _isProgrammaticResize = false;
   double _availableWidth = 0;
   late final AnimationController _snapAnimation;
   late Animation<double> _widthAnimation;
-
-  final _groupKey = GlobalKey<ShadResizablePanelGroupState>();
 
   @override
   void initState() {
@@ -50,10 +50,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     _controller.removeListener(_onPanelResize);
     _snapAnimation.dispose();
     _controller.dispose();
+    _isSidebarCollapsed.dispose();
     super.dispose();
   }
 
   void _toggleCollapsed(bool shouldCollapse) {
+    debugPrint('Called');
     if (shouldCollapse == _isSidebarCollapsed.value) return;
     if (_availableWidth <= 0 || _controller.panelsInfo.isEmpty) return;
     _isSidebarCollapsed.value = shouldCollapse;
@@ -122,45 +124,58 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
   Widget build(BuildContext context) {
     final textTheme = ShadTheme.of(context).textTheme;
 
-    return LayoutBuilder(
-      builder: (ctx, constraints) {
-        _availableWidth = constraints.maxWidth;
+    return Focus(
+      autofocus: true,
+      onKeyEvent: (node, event) {
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.keyB &&
+            HardwareKeyboard.instance.isControlPressed) {
+          _toggleCollapsed(!_isSidebarCollapsed.value);
+          return KeyEventResult.handled;
+        }
 
-        final defaultSize = expandedWidth / _availableWidth;
+        return KeyEventResult.ignored;
+      },
+      child: LayoutBuilder(
+        builder: (ctx, constraints) {
+          _availableWidth = constraints.maxWidth;
 
-        return ShadResizablePanelGroup(
-          key: _groupKey,
-          axis: Axis.horizontal,
-          controller: _controller,
-          children: [
-            ShadResizablePanel(
-              id: 'sidebar',
-              defaultSize: defaultSize,
-              minSize: collapsedWidth / _availableWidth,
-              maxSize: maxExpandedWidth / _availableWidth,
-              child: ValueListenableBuilder(
-                valueListenable: _isSidebarCollapsed,
-                builder: (context, value, child) {
-                  return AppSidebar(
-                    isCollapsed: _isSidebarCollapsed.value,
-                    onToggleCollapsed: _toggleCollapsed,
-                  );
-                },
-              ),
-            ),
-            ShadResizablePanel(
-              id: 'main',
-              defaultSize: 1.0 - defaultSize,
-              child: Center(
-                child: Text(
-                  'hello : )',
-                  style: textTheme.h1,
+          final defaultSize = expandedWidth / _availableWidth;
+
+          return ShadResizablePanelGroup(
+            key: _groupKey,
+            axis: Axis.horizontal,
+            controller: _controller,
+            children: [
+              ShadResizablePanel(
+                id: 'sidebar',
+                defaultSize: defaultSize,
+                minSize: collapsedWidth / _availableWidth,
+                maxSize: maxExpandedWidth / _availableWidth,
+                child: ValueListenableBuilder(
+                  valueListenable: _isSidebarCollapsed,
+                  builder: (_, isCollapsed, _) {
+                    return AppSidebar(
+                      isCollapsed: isCollapsed,
+                      onToggleCollapsed: _toggleCollapsed,
+                    );
+                  },
                 ),
               ),
-            ),
-          ],
-        );
-      },
+              ShadResizablePanel(
+                id: 'main',
+                defaultSize: 1.0 - defaultSize,
+                child: Center(
+                  child: Text(
+                    'hello : )',
+                    style: textTheme.h1,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
