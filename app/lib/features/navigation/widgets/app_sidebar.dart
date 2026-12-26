@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shad/shad.dart';
 
 import 'hover_widget.dart';
+import 'sidebar_item.dart';
 
 class AppSidebar extends StatelessWidget {
   final bool isCollapsed;
@@ -25,27 +26,41 @@ class AppSidebar extends StatelessWidget {
       ),
       radius: BorderRadius.zero,
       border: ShadBorder.none,
-      child: isCollapsed
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                HoverWidget(
-                  whenHovering: IconButton(
-                    onPressed: () => onToggleCollapsed?.call(false),
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.chevron_right, size: 28),
-                  ),
-                  whenIdle: Text("M", style: textTheme.h4),
-                ),
-              ],
+      footer: SidebarItem(
+        icon: Icons.settings,
+        label: 'Settings',
+        isSelected: false,
+        isCollapsed: isCollapsed,
+        onPressed: () {},
+      ),
+      child: Column(
+        crossAxisAlignment: isCollapsed
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        children: [
+          if (isCollapsed)
+            HoverWidget(
+              whenHovering: IconButton(
+                onPressed: () => onToggleCollapsed?.call(false),
+                padding: EdgeInsets.zero,
+                icon: const Icon(Icons.chevron_right, size: 28),
+              ),
+              whenIdle: Text("M", style: textTheme.h4),
             )
-          : Column(
-              children: [
-                _HeaderWidget(
-                  onCollapseSidebar: () => onToggleCollapsed?.call(true),
-                ),
-              ],
+          else
+            _HeaderWidget(
+              onCollapseSidebar: () => onToggleCollapsed?.call(true),
             ),
+          const SizedBox(height: 16),
+          SidebarItem(
+            icon: Icons.memory,
+            label: 'Models',
+            isSelected: false,
+            isCollapsed: isCollapsed,
+            onPressed: () {},
+          ),
+        ],
+      ),
     );
   }
 }
