@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter/services.dart';
 import 'package:shad/shad.dart';
+
+import '../widgets/host_setting.dart';
 
 enum AppThemePreference {
   system('System'),
@@ -61,72 +62,12 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              ShadCard(
-                title: const Text('Backend connection'),
-                description: const Text(
+              const ShadCard(
+                title: Text('Backend connection'),
+                description: Text(
                   'Configure the host running your Mehwar backend.',
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Host ip address'),
-                              const SizedBox(height: 8),
-                              ShadInput(
-                                placeholder: const Text('127.0.0.1'),
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                    RegExp(r'[0-9.]'),
-                                  ),
-                                  LengthLimitingTextInputFormatter(15),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        SizedBox(
-                          width: 110,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('Host port'),
-                              const SizedBox(height: 8),
-                              ShadInput(
-                                placeholder: const Text('8000'),
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(5),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        ShadButton(
-                          onPressed: null,
-                          child: const Text('Save changes'),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Changes will apply when saved.',
-                      style: textTheme.muted,
-                    ),
-                  ],
-                ),
+                child: HostSetting(),
               ),
             ],
           ),
