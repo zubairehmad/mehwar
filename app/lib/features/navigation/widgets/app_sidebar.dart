@@ -1,28 +1,29 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:shad/shad.dart';
 
 import 'hover_widget.dart';
 import 'sidebar_item.dart';
-import '../screens/main_navigation_screen.dart';
+import '../providers/navigation_provider.dart';
 import '../../../core/widgets/shortcut_tooltip.dart';
 
 class AppSidebar extends StatelessWidget {
   final bool isCollapsed;
-  final AppPage selectedPage;
-  final void Function(AppPage) onPageSelected;
   final void Function(bool)? onToggleCollapsed;
 
   const AppSidebar({
     super.key,
     this.isCollapsed = false,
     this.onToggleCollapsed,
-    required this.selectedPage,
-    required this.onPageSelected,
   });
 
   @override
   Widget build(BuildContext context) {
     final textTheme = ShadTheme.of(context).textTheme;
+    final navProvider = context.watch<NavigationProvider>();
+
+    final selectedPage = navProvider.currentSelected;
+    final onPageSelect = navProvider.selectPage;
 
     return ShadCard(
       gap: 0,
@@ -38,7 +39,7 @@ class AppSidebar extends StatelessWidget {
         label: 'Settings',
         isSelected: selectedPage == AppPage.settings,
         isCollapsed: isCollapsed,
-        onPressed: () => onPageSelected(AppPage.settings),
+        onPressed: () => onPageSelect(AppPage.settings),
       ),
       child: Column(
         crossAxisAlignment: isCollapsed
@@ -69,7 +70,7 @@ class AppSidebar extends StatelessWidget {
             label: 'Models',
             isSelected: selectedPage == AppPage.models,
             isCollapsed: isCollapsed,
-            onPressed: () => onPageSelected(AppPage.models),
+            onPressed: () => onPageSelect(AppPage.models),
           ),
         ],
       ),
