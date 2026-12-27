@@ -1,21 +1,24 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shad/shad.dart';
+
+import 'core/theme/shad_app_theme.dart';
+import 'features/navigation/screens/main_navigation_screen.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(const MyApp());
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(
-          child: Text('Hello World!'),
-        ),
-      ),
+    return ShadApp(
+      theme: ShadAppTheme.lightTheme,
+      darkTheme: ShadAppTheme.darkTheme,
+      themeMode: ShadThemeMode.system,
+      title: 'Mehwar',
+      home: const MainNavigationScreen(),
     );
   }
 }
