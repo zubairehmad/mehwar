@@ -3,16 +3,21 @@ import 'package:shad/shad.dart';
 
 import 'hover_widget.dart';
 import 'sidebar_item.dart';
+import '../screens/main_navigation_screen.dart';
 import '../../../core/widgets/shortcut_tooltip.dart';
 
 class AppSidebar extends StatelessWidget {
   final bool isCollapsed;
+  final AppPage selectedPage;
+  final void Function(AppPage) onPageSelected;
   final void Function(bool)? onToggleCollapsed;
 
   const AppSidebar({
     super.key,
     this.isCollapsed = false,
     this.onToggleCollapsed,
+    required this.selectedPage,
+    required this.onPageSelected,
   });
 
   @override
@@ -31,9 +36,9 @@ class AppSidebar extends StatelessWidget {
         icon: Icons.settings,
         tooltip: 'Settings',
         label: 'Settings',
-        isSelected: false,
+        isSelected: selectedPage == AppPage.settings,
         isCollapsed: isCollapsed,
-        onPressed: () {},
+        onPressed: () => onPageSelected(AppPage.settings),
       ),
       child: Column(
         crossAxisAlignment: isCollapsed
@@ -62,9 +67,9 @@ class AppSidebar extends StatelessWidget {
             icon: Icons.memory,
             tooltip: 'Models',
             label: 'Models',
-            isSelected: false,
+            isSelected: selectedPage == AppPage.models,
             isCollapsed: isCollapsed,
-            onPressed: () {},
+            onPressed: () => onPageSelected(AppPage.models),
           ),
         ],
       ),

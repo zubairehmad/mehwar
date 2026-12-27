@@ -3,6 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shad/shad.dart';
 
 import '../widgets/app_sidebar.dart';
+import '../../models/screens/models_screen.dart';
+import '../../settings/screens/settings_screen.dart';
+
+enum AppPage {
+  models,
+  settings,
+}
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -26,6 +33,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
   double _availableWidth = 0;
   late final AnimationController _snapAnimation;
   late Animation<double> _widthAnimation;
+
+  AppPage _currentPage = AppPage.models;
 
   @override
   void initState() {
@@ -120,10 +129,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
     }
   }
 
+  void _onSelectPage(AppPage newPage) {
+    if (_currentPage != newPage) {
+      setState(() => _currentPage = newPage);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final textTheme = ShadTheme.of(context).textTheme;
-
     return Focus(
       autofocus: true,
       onKeyEvent: (node, event) {
@@ -157,6 +170,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                   builder: (_, isCollapsed, _) {
                     return AppSidebar(
                       isCollapsed: isCollapsed,
+                      selectedPage: _currentPage,
+                      onPageSelected: _onSelectPage,
                       onToggleCollapsed: _toggleCollapsed,
                     );
                   },
@@ -165,11 +180,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
               ShadResizablePanel(
                 id: 'main',
                 defaultSize: 1.0 - defaultSize,
-                child: Center(
-                  child: Text(
-                    'hello : )',
-                    style: textTheme.h1,
-                  ),
+                child: IndexedStack(
+                  index: _currentPage.index,
+                  children: const [
+                    ModelsScreen(),
+                    SettingsScreen(),
+                  ],
                 ),
               ),
             ],
