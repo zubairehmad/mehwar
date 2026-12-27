@@ -3,6 +3,7 @@ import 'package:shad/shad.dart';
 
 import 'hover_widget.dart';
 import 'sidebar_item.dart';
+import '../../../core/widgets/shortcut_tooltip.dart';
 
 class AppSidebar extends StatelessWidget {
   final bool isCollapsed;
@@ -40,8 +41,9 @@ class AppSidebar extends StatelessWidget {
             : CrossAxisAlignment.start,
         children: [
           if (isCollapsed)
-            Tooltip(
+            ShortcutTooltip(
               message: 'Expand sidebar',
+              shortcut: ['Ctrl', 'B'],
               child: HoverWidget(
                 whenHovering: IconButton(
                   onPressed: () => onToggleCollapsed?.call(false),
@@ -95,8 +97,9 @@ class _HeaderWidget extends StatelessWidget {
               ),
             ),
             if (canShowHeader)
-              Tooltip(
+              ShortcutTooltip(
                 message: 'Collapse sidebar',
+                shortcut: ['Ctrl', 'B'],
                 child: IconButton(
                   onPressed: onCollapseSidebar,
                   padding: EdgeInsets.zero,
