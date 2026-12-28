@@ -51,14 +51,18 @@ class _HostSettingState extends State<HostSetting> {
   }
 
   String? _validateIpAddr(String ipAddr) {
-    final octets = ipAddr.split('.');
+    if (ipAddr.trim().isEmpty) {
+      return "This field is required.";
+    }
 
-    if (octets.length != 4) return "Invalid ip address given!";
+    final octets = ipAddr.trim().split('.');
+
+    if (octets.length != 4) return "Invalid ip address.";
 
     for (final octet in octets) {
       final parsed = int.tryParse(octet);
       if (parsed == null || parsed < 0 || parsed > 255) {
-        return "Invalid ip address given!";
+        return "Invalid ip address.";
       }
     }
 
@@ -66,9 +70,13 @@ class _HostSettingState extends State<HostSetting> {
   }
 
   String? _validatePort(String port) {
+    if (port.trim().isEmpty) {
+      return "This field is required.";
+    }
+
     final actualPort = int.tryParse(port);
     return actualPort == null || actualPort < 1 || actualPort > 65535
-        ? "Invalid port no.!"
+        ? "Invalid port number."
         : null;
   }
 
@@ -108,7 +116,7 @@ class _HostSettingState extends State<HostSetting> {
               ),
               const SizedBox(width: 12),
               SizedBox(
-                width: 110,
+                width: 150,
                 child: _RowItem(
                   label: 'Host port',
                   child: ShadInputFormField(
