@@ -15,6 +15,7 @@ class _HostSettingState extends State<HostSetting> {
   final _ipController = TextEditingController();
   final _portController = TextEditingController();
   final _isEnabledButton = ValueNotifier(false);
+  bool _hasMadeFirstAttempt = false;
 
   @override
   void initState() {
@@ -35,12 +36,45 @@ class _HostSettingState extends State<HostSetting> {
   }
 
   void _listenUpdates() {
+    final ip = _ipController.text;
+    final port = _portController.text;
+
     final shouldEnable =
-        _ipController.text.isNotEmpty && _portController.text.isNotEmpty;
+        ip.isNotEmpty &&
+        port.isNotEmpty &&
+        (!_hasMadeFirstAttempt ||
+            (_validateIpAddr(ip) == null && _validatePort(port) == null));
 
     if (_isEnabledButton.value != shouldEnable) {
       _isEnabledButton.value = shouldEnable;
     }
+  }
+
+  String? _validateIpAddr(String ipAddr) {
+    final octets = ipAddr.split('.');
+
+    if (octets.length != 4) return "Invalid ip address given!";
+
+    for (final octet in octets) {
+      final parsed = int.tryParse(octet);
+      if (parsed == null || parsed < 0 || parsed > 255) {
+        return "Invalid ip address given!";
+      }
+    }
+
+    return null;
+  }
+
+  String? _validatePort(String port) {
+    final actualPort = int.tryParse(port);
+    return actualPort == null || actualPort < 1 || actualPort > 65535
+        ? "Invalid port no.!"
+        : null;
+  }
+
+  void _handleOnSaveChanges() {
+    _hasMadeFirstAttempt = true;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
   }
 
   @override
@@ -51,60 +85,57 @@ class _HostSettingState extends State<HostSetting> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Host ip address'),
-                    const SizedBox(height: 8),
-                    ShadInput(
-                      controller: _ipController,
-                      placeholder: const Text('127.0.0.1'),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'[0-9.]'),
-                        ),
-                        LengthLimitingTextInputFormatter(15),
-                      ],
+                child: _RowItem(
+                  label: 'Host ip address',
+                  child: ShadInputFormField(
+                    controller: _ipController,
+                    placeholder: const Text('127.0.0.1'),
+                    validator: _validateIpAddr,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
                     ),
-                  ],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'[0-9.]'),
+                      ),
+                      LengthLimitingTextInputFormatter(15),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
               SizedBox(
                 width: 110,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Host port'),
-                    const SizedBox(height: 8),
-                    ShadInput(
-                      controller: _portController,
-                      placeholder: const Text('8000'),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(5),
-                      ],
-                    ),
-                  ],
+                child: _RowItem(
+                  label: 'Host port',
+                  child: ShadInputFormField(
+                    controller: _portController,
+                    placeholder: const Text('8000'),
+                    validator: _validatePort,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(5),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
-              ValueListenableBuilder(
-                valueListenable: _isEnabledButton,
-                builder: (_, isEnabled, _) {
-                  return ShadButton(
-                    onPressed: isEnabled ? () {} : null,
-                    enabled: isEnabled,
-                    child: const Text('Save changes'),
-                  );
-                },
+              _RowItem(
+                label: '',
+                child: ValueListenableBuilder(
+                  valueListenable: _isEnabledButton,
+                  builder: (_, isEnabled, _) {
+                    return ShadButton(
+                      onPressed: isEnabled ? _handleOnSaveChanges : null,
+                      enabled: isEnabled,
+                      child: const Text('Save changes'),
+                    );
+                  },
+                ),
               ),
             ],
           ),
@@ -115,6 +146,27 @@ class _HostSettingState extends State<HostSetting> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _RowItem extends StatelessWidget {
+  final String label;
+  final Widget child;
+  const _RowItem({
+    required this.label,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label),
+        const SizedBox(height: 8),
+        child,
+      ],
     );
   }
 }
