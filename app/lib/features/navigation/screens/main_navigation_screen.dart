@@ -59,7 +59,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
   }
 
   void _toggleCollapsed(bool shouldCollapse) {
-    debugPrint('Called');
     if (shouldCollapse == _isSidebarCollapsed.value) return;
     if (_availableWidth <= 0 || _controller.panelsInfo.isEmpty) return;
     _isSidebarCollapsed.value = shouldCollapse;
