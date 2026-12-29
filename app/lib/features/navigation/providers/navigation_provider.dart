@@ -1,12 +1,11 @@
 import 'package:flutter/widgets.dart';
 
 enum AppPage {
-  models,
   settings,
 }
 
 class NavigationProvider with ChangeNotifier {
-  AppPage _currentPage = AppPage.models;
+  AppPage _currentPage = AppPage.settings;
 
   AppPage get currentSelected => _currentPage;
 

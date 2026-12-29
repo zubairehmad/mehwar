@@ -5,7 +5,6 @@ import 'package:shad/shad.dart';
 
 import '../widgets/app_sidebar.dart';
 import '../providers/navigation_provider.dart';
-import '../../models/screens/models_screen.dart';
 import '../../settings/screens/settings_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -171,8 +170,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen>
                   builder: (_, idx, _) => IndexedStack(
                     index: idx,
                     children: const [
-                      ModelsScreen(),
-                      SettingsScreen(),
+                      SizedBox.expand(
+                        child: SettingsScreen(),
+                      ),
                     ],
                   ),
                 ),
