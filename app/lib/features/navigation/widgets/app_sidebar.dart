@@ -63,15 +63,6 @@ class AppSidebar extends StatelessWidget {
             _HeaderWidget(
               onCollapseSidebar: () => onToggleCollapsed?.call(true),
             ),
-          const SizedBox(height: 16),
-          SidebarItem(
-            icon: Icons.memory,
-            tooltip: 'Models',
-            label: 'Models',
-            isSelected: selectedPage == AppPage.models,
-            isCollapsed: isCollapsed,
-            onPressed: () => onPageSelect(AppPage.models),
-          ),
         ],
       ),
     );
