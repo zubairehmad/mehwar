@@ -106,7 +106,13 @@ class _HostSettingState extends State<HostSetting> {
     context.read<SettingsProvider>().updateBackendSettings(newSettings);
 
     // update isEnabledButton...
-    _listenUpdates() ;
+    _listenUpdates();
+
+    ShadToaster.of(context).show(
+      const ShadToast(
+        description: Text('Settings saved successfully!'),
+      ),
+    );
   }
 
   @override

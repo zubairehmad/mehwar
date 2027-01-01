@@ -24,7 +24,9 @@ class MyApp extends StatelessWidget {
           darkTheme: ShadAppTheme.darkTheme,
           themeMode: ShadThemeMode.system,
           title: 'Mehwar',
-          home: const MainNavigationScreen(),
+          home: const ShadToaster(
+            child: MainNavigationScreen(),
+          ),
         ),
       ),
     );
