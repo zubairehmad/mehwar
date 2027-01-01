@@ -1,16 +1,6 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+
+from backend.api.v1.router import router as v1_router
 
 app = FastAPI()
-
-class Item(BaseModel):
-    name: str
-    price: float
-
-@app.get("/")
-def read_root():
-    return {"message": "My backend!"}
-
-@app.post("/items/")
-def create_item(item: Item):
-    return {"received": item}
+app.include_router(v1_router)
