@@ -16,7 +16,10 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   static const minSizeThreshold = 0.15;
-  static const _collapsedWidth = 64;
+  static const _collapsedWidth = 58;
+
+  /// tolerance for equality checks between floating point numbers
+  static const _floatingPointTolerance = 0.00001;
 
   final _controller = ShadResizableController();
   final _isSidebarCollapsed = ValueNotifier<bool>(false);
@@ -83,6 +86,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     }
   }
 
+  void _clampCollapsedSidebar(double availableWidth) {
+    if (_controller.panelsInfo.isEmpty || !_isSidebarCollapsed.value) return;
+
+    final sidebarPanel = _controller.getPanelInfo(0);
+    final allowedSize = _collapsedWidth / availableWidth;
+
+    if ((sidebarPanel.size - allowedSize).abs() > _floatingPointTolerance) {
+      _controller.panelsInfo[0] = ShadPanelInfo(
+        id: sidebarPanel.id,
+        defaultSize: allowedSize,
+        minSize: allowedSize,
+        maxSize: allowedSize,
+      )..size = allowedSize;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Focus(
@@ -99,6 +118,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       },
       child: LayoutBuilder(
         builder: (_, constraints) {
+          // window width changed
+          if (_availableWidth != constraints.maxWidth) {
+            _clampCollapsedSidebar(constraints.maxWidth);
+          }
+
           _availableWidth = constraints.maxWidth;
           final minSize = _collapsedWidth / _availableWidth;
 
