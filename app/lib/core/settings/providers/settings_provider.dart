@@ -3,16 +3,26 @@ import 'package:shad/shad.dart';
 
 import '../models/backend_settings.dart';
 
+enum AppThemeMode {
+  system('System', ShadThemeMode.system),
+  light('Light', ShadThemeMode.light),
+  dark('Dark', ShadThemeMode.dark);
+
+  final String label;
+  final ShadThemeMode shadThemeMode;
+  const AppThemeMode(this.label, this.shadThemeMode);
+}
+
 class SettingsProvider with ChangeNotifier {
-  var _appTheme = ShadThemeMode.system;
+  var _appTheme = AppThemeMode.system;
   var _backendSettings = const BackendSettings();
 
-  ShadThemeMode get appTheme => _appTheme;
+  AppThemeMode get appTheme => _appTheme;
   BackendSettings get backendSettings => _backendSettings;
 
-  void updateAppThemeMode(ShadThemeMode newMode) {
-    if (_appTheme == newMode) return;
-    _appTheme = newMode;
+  void updateAppTheme(AppThemeMode newTheme) {
+    if (_appTheme == newTheme) return;
+    _appTheme = newTheme;
     notifyListeners();
   }
 

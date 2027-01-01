@@ -2,15 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shad/shad.dart';
 
 import '../widgets/host_setting.dart';
-
-enum AppThemePreference {
-  system('System'),
-  light('Light'),
-  dark('Dark');
-
-  final String label;
-  const AppThemePreference(this.label);
-}
+import '../providers/settings_provider.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -45,10 +37,10 @@ class SettingsScreen extends StatelessWidget {
                     const Text('App theme'),
                     SizedBox(
                       width: 180,
-                      child: ShadSelect<AppThemePreference>(
-                        initialValue: AppThemePreference.system,
+                      child: ShadSelect<AppThemeMode>(
+                        initialValue: AppThemeMode.system,
                         selectedOptionBuilder: (_, v) => Text(v.label),
-                        options: AppThemePreference.values
+                        options: AppThemeMode.values
                             .map(
                               (v) => ShadOption(
                                 value: v,
