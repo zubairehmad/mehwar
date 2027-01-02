@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mehwar/core/settings/providers/settings_provider.dart';
 
@@ -11,7 +13,10 @@ enum BackendConnectionStatus {
 }
 
 class BackendProvider with ChangeNotifier {
+  static const backendPollLimit = Duration(seconds: 3);
+
   BackendException? _lastError;
+  Timer? _periodicBackendCheck;
   late BackendSettings _prevSettings;
   late final SettingsProvider _settingsProvider;
 
@@ -29,13 +34,17 @@ class BackendProvider with ChangeNotifier {
   @override
   void dispose() {
     _settingsProvider.removeListener(_onSettingsUpdated);
+    _periodicBackendCheck?.cancel();
     super.dispose();
   }
 
   void _onSettingsUpdated() {
-    final newBackupSettings = _settingsProvider.backendSettings;
-    if (newBackupSettings == _prevSettings) return;
-    BackendRepository.updateBaseUrl(newBackupSettings.baseUrl);
+    final newBackendSettings = _settingsProvider.backendSettings;
+    if (newBackendSettings == _prevSettings) return;
+
+    _periodicBackendCheck?.cancel();
+    _prevSettings = newBackendSettings;
+    BackendRepository.updateBaseUrl(newBackendSettings.baseUrl);
 
     // so we show connecting status again
     _status = BackendConnectionStatus.disconnected;
@@ -63,5 +72,10 @@ class BackendProvider with ChangeNotifier {
       _status = BackendConnectionStatus.disconnected;
       notifyListeners();
     }
+
+    _periodicBackendCheck = Timer(
+      backendPollLimit,
+      _checkHealth,
+    );
   }
 }
