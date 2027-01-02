@@ -8,6 +8,7 @@ class BackendSettings {
   });
 
   String get baseUrl => "http://$ipAddr:$port";
+  bool get isUnset => ipAddr == null || port == null;
 
   @override
   bool operator ==(Object other) {

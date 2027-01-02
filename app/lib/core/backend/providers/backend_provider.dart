@@ -31,7 +31,10 @@ class BackendProvider with ChangeNotifier {
     _prevSettings = provider.backendSettings;
     BackendRepository.updateBaseUrl(_prevSettings.baseUrl);
     provider.addListener(_onSettingsUpdated);
-    _checkHealth();
+
+    if (!provider.backendSettings.isUnset) {
+      _checkHealth();
+    }
   }
 
   @override
@@ -48,13 +51,18 @@ class BackendProvider with ChangeNotifier {
 
     ++_reqId;
     _periodicBackendCheck?.cancel();
+    _periodicBackendCheck = null;
 
     _prevSettings = newBackendSettings;
     BackendRepository.updateBaseUrl(newBackendSettings.baseUrl);
 
     // so we show connecting status again
     _status = BackendConnectionStatus.disconnected;
-    _checkHealth();
+    if (newBackendSettings.isUnset) {
+      notifyListeners();
+    } else {
+      _checkHealth();
+    }
   }
 
   Future<void> _checkHealth() async {
