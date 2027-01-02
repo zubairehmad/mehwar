@@ -5,7 +5,7 @@ import 'package:shad/shad.dart';
 
 import '../widgets/app_sidebar.dart';
 import '../providers/navigation_provider.dart';
-import '../../settings/screens/settings_screen.dart';
+import '../../../core/settings/screens/settings_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});

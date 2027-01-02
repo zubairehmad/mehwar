@@ -4,6 +4,7 @@ import 'package:shad/shad.dart';
 
 import 'hover_widget.dart';
 import 'sidebar_item.dart';
+import 'backend_status_indicator.dart';
 import '../providers/navigation_provider.dart';
 import '../../../core/widgets/shortcut_tooltip.dart';
 
@@ -33,13 +34,21 @@ class AppSidebar extends StatelessWidget {
       ),
       radius: BorderRadius.zero,
       border: ShadBorder.none,
-      footer: SidebarItem(
-        icon: Icons.settings,
-        tooltip: 'Settings',
-        label: 'Settings',
-        isSelected: selectedPage == AppPage.settings,
-        isCollapsed: isCollapsed,
-        onPressed: () => onPageSelect(AppPage.settings),
+      footer: Column(
+        children: [
+          BackendStatusIndicator(
+            isCollapsed: isCollapsed,
+          ),
+          const SizedBox(height: 12),
+          SidebarItem(
+            icon: Icons.settings,
+            tooltip: 'Settings',
+            label: 'Settings',
+            isSelected: selectedPage == AppPage.settings,
+            isCollapsed: isCollapsed,
+            onPressed: () => onPageSelect(AppPage.settings),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: isCollapsed

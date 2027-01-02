@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
+import 'package:mehwar/core/settings/models/backend_settings.dart';
+import 'package:mehwar/core/settings/providers/settings_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:shad/shad.dart';
 
 class HostSetting extends StatefulWidget {
@@ -21,6 +24,11 @@ class _HostSettingState extends State<HostSetting> {
   void initState() {
     super.initState();
 
+    final backendSettings = context.read<SettingsProvider>().backendSettings;
+
+    _ipController.text = backendSettings.ipAddr ?? '';
+    _portController.text = backendSettings.port?.toString() ?? '';
+
     _ipController.addListener(_listenUpdates);
     _portController.addListener(_listenUpdates);
   }
@@ -39,7 +47,10 @@ class _HostSettingState extends State<HostSetting> {
     final ip = _ipController.text;
     final port = _portController.text;
 
+    final oldSettings = context.read<SettingsProvider>().backendSettings;
+
     final shouldEnable =
+        (ip != oldSettings.ipAddr || int.tryParse(port) != oldSettings.port) &&
         ip.isNotEmpty &&
         port.isNotEmpty &&
         (!_hasMadeFirstAttempt ||
@@ -83,6 +94,25 @@ class _HostSettingState extends State<HostSetting> {
   void _handleOnSaveChanges() {
     _hasMadeFirstAttempt = true;
     if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final ipAddr = _ipController.text;
+    final port = int.parse(_portController.text);
+
+    final newSettings = BackendSettings(
+      ipAddr: ipAddr,
+      port: port,
+    );
+
+    context.read<SettingsProvider>().updateBackendSettings(newSettings);
+
+    // update isEnabledButton...
+    _listenUpdates();
+
+    ShadToaster.of(context).show(
+      const ShadToast(
+        description: Text('Settings saved successfully!'),
+      ),
+    );
   }
 
   @override
