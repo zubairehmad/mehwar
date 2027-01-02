@@ -22,7 +22,10 @@ class BackendProvider with ChangeNotifier {
 
   var _status = BackendConnectionStatus.disconnected;
 
+  int _reqId = 0;
+
   BackendException? get lastError => _lastError;
+  BackendConnectionStatus get status => _status;
 
   BackendProvider(SettingsProvider provider) : _settingsProvider = provider {
     _prevSettings = provider.backendSettings;
@@ -33,6 +36,7 @@ class BackendProvider with ChangeNotifier {
 
   @override
   void dispose() {
+    ++_reqId;
     _settingsProvider.removeListener(_onSettingsUpdated);
     _periodicBackendCheck?.cancel();
     super.dispose();
@@ -42,7 +46,9 @@ class BackendProvider with ChangeNotifier {
     final newBackendSettings = _settingsProvider.backendSettings;
     if (newBackendSettings == _prevSettings) return;
 
+    ++_reqId;
     _periodicBackendCheck?.cancel();
+
     _prevSettings = newBackendSettings;
     BackendRepository.updateBaseUrl(newBackendSettings.baseUrl);
 
@@ -54,6 +60,8 @@ class BackendProvider with ChangeNotifier {
   Future<void> _checkHealth() async {
     if (_status == BackendConnectionStatus.connecting) return;
 
+    final id = _reqId;
+
     _lastError = null;
     if (_status == BackendConnectionStatus.disconnected) {
       _status = BackendConnectionStatus.connecting;
@@ -63,11 +71,16 @@ class BackendProvider with ChangeNotifier {
     try {
       await BackendRepository.checkHealth();
 
+      // avoid stale requests to update state.
+      if (id != _reqId) return;
+
       if (_status == BackendConnectionStatus.connecting) {
         _status = BackendConnectionStatus.connected;
       }
       notifyListeners();
     } on BackendException catch (e) {
+      if (id != _reqId) return;
+
       _lastError = e;
       _status = BackendConnectionStatus.disconnected;
       notifyListeners();
