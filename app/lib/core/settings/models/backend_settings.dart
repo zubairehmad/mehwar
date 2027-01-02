@@ -7,6 +7,8 @@ class BackendSettings {
     this.port,
   });
 
+  String get baseUrl => "http://$ipAddr:$port";
+
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||

@@ -4,6 +4,7 @@ import 'package:shad/shad.dart';
 
 import 'core/theme/shad_app_theme.dart';
 import 'core/settings/providers/settings_provider.dart';
+import 'core/backend/providers/backend_provider.dart';
 import 'features/navigation/screens/main_navigation_screen.dart';
 import 'features/navigation/providers/navigation_provider.dart';
 
@@ -18,7 +19,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SettingsProvider()),
       ],
       child: ChangeNotifierProvider(
-        create: (_) => NavigationProvider(),
+        create: (ctx) => BackendProvider(ctx.read<SettingsProvider>()),
         child: ShadApp(
           theme: ShadAppTheme.lightTheme,
           darkTheme: ShadAppTheme.darkTheme,

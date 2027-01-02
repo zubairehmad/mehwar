@@ -1,0 +1,67 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:mehwar/core/settings/providers/settings_provider.dart';
+
+import '../../settings/models/backend_settings.dart';
+import '../repositories/backend_repository.dart';
+
+enum BackendConnectionStatus {
+  connected,
+  disconnected,
+  connecting,
+}
+
+class BackendProvider with ChangeNotifier {
+  BackendException? _lastError;
+  late BackendSettings _prevSettings;
+  late final SettingsProvider _settingsProvider;
+
+  var _status = BackendConnectionStatus.disconnected;
+
+  BackendException? get lastError => _lastError;
+
+  BackendProvider(SettingsProvider provider) : _settingsProvider = provider {
+    _prevSettings = provider.backendSettings;
+    BackendRepository.updateBaseUrl(_prevSettings.baseUrl);
+    provider.addListener(_onSettingsUpdated);
+    _checkHealth();
+  }
+
+  @override
+  void dispose() {
+    _settingsProvider.removeListener(_onSettingsUpdated);
+    super.dispose();
+  }
+
+  void _onSettingsUpdated() {
+    final newBackupSettings = _settingsProvider.backendSettings;
+    if (newBackupSettings == _prevSettings) return;
+    BackendRepository.updateBaseUrl(newBackupSettings.baseUrl);
+
+    // so we show connecting status again
+    _status = BackendConnectionStatus.disconnected;
+    _checkHealth();
+  }
+
+  Future<void> _checkHealth() async {
+    if (_status == BackendConnectionStatus.connecting) return;
+
+    _lastError = null;
+    if (_status == BackendConnectionStatus.disconnected) {
+      _status = BackendConnectionStatus.connecting;
+      notifyListeners();
+    }
+
+    try {
+      await BackendRepository.checkHealth();
+
+      if (_status == BackendConnectionStatus.connecting) {
+        _status = BackendConnectionStatus.connected;
+      }
+      notifyListeners();
+    } on BackendException catch (e) {
+      _lastError = e;
+      _status = BackendConnectionStatus.disconnected;
+      notifyListeners();
+    }
+  }
+}
