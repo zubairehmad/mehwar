@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -23,11 +24,15 @@ class BackendRepository {
   /// doing anything more.
   ///
   /// In case if health check fails, [BackendException] is thrown.
-  static Future<void> checkHealth() async {
+  static Future<void> checkHealth({
+    Duration timeoutLimit = const Duration(seconds: 3),
+  }) async {
     try {
-      await http.get(Uri.parse('$baseUrl/api/v1/health'));
+      await http.get(Uri.parse('$baseUrl/api/v1/health')).timeout(timeoutLimit);
     } catch (e) {
-      if (e is SocketException || e is http.ClientException) {
+      if (e is SocketException ||
+          e is http.ClientException ||
+          e is TimeoutException) {
         throw BackendException(
           msg: 'There is a network issue. Make sure the host ip and port are correctly given.',
           type: BackendErrorType.networkError,
